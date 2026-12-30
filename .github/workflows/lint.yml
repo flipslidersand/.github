@@ -1,0 +1,20 @@
+name: lint
+# Checks the issue templates parse as YAML. Fork PRs run on GitHub-hosted; other runs use vars.GATE_RUNNER.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  yamllint:
+    runs-on: ${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.GATE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet yamllint
+      - run: "yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github"
